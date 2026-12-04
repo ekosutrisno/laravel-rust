@@ -50,7 +50,7 @@ Scopes:
 | `config` | `src/config` |
 | `console` | `src/console` |
 | `events` | `src/events`, `src/listeners` |
-| `ui` | `resources/js`, `resources/css`: Inertia React pages and styles |
+| `ui` | `resources/js`, `resources/css`: Inertia Vue pages and styles |
 | `tests` | `tests`, `src/testing.rs` |
 
 Omit the scope when a change spans several areas: `chore: update dependencies`.
