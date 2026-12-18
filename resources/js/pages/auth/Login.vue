@@ -1,16 +1,35 @@
 <script setup lang="ts">
 import { Form, Link } from '@inertiajs/vue3';
+import { KeyRound } from '@lucide/vue';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+
+defineProps<{
+    keycloak: boolean;
+}>();
 </script>
 
 <template>
     <AuthLayout title="Welcome back" description="Log in with your email and password">
+        <template v-if="keycloak">
+            <!-- A full page visit, because the browser has to leave the app for Keycloak. -->
+            <Button variant="outline" as-child>
+                <a href="/auth/keycloak/redirect">
+                    <KeyRound />
+                    Continue with Keycloak
+                </a>
+            </Button>
+
+            <FieldSeparator class="*:data-[slot=field-separator-content]:bg-card">
+                Or continue with email
+            </FieldSeparator>
+        </template>
+
         <Form v-slot="{ errors, processing }" action="/login" method="post" :reset-on-error="['password']">
             <FieldGroup>
                 <Field :data-invalid="errors.email ? true : undefined">

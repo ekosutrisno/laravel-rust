@@ -4,7 +4,7 @@ use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    dashboard, email_verification_links, password_reset_links, password_resets, registrations, sessions,
+    dashboard, email_verification_links, password_reset_links, password_resets, registrations, sessions, social,
     verified_emails, welcome,
 };
 
@@ -23,6 +23,9 @@ pub fn routes(route: &mut Router) {
             .get("/login", sessions::create)
             .with_head(Head::new().title("Log in"));
         route.post("/login", sessions::store);
+
+        route.get("/auth/keycloak/redirect", social::redirect);
+        route.get("/auth/keycloak/callback", social::callback);
 
         route
             .get("/forgot-password", password_reset_links::create)
