@@ -102,7 +102,7 @@ async fn returning_users_are_found_by_their_keycloak_id(app: Application) -> lar
 }
 
 #[laravel::test]
-async fn verified_password_users_are_linked_and_keep_their_password(app: Application) -> laravel::Result<()> {
+async fn existing_users_are_linked_by_their_verified_email(app: Application) -> laravel::Result<()> {
     let user = create!(User::factory() { email: "taylor@example.com", password: "password" }).await?;
     let _social = social::fake().with(
         KEYCLOAK,
@@ -114,11 +114,6 @@ async fn verified_password_users_are_linked_and_keep_their_password(app: Applica
     let linked = User::find_or_fail(user.id).await?;
     assert_eq!(linked.provider, Some(Provider::new(KEYCLOAK)));
     assert_eq!(linked.provider_id.as_deref(), Some("kc-123"));
-
-    app.post("/login")
-        .form([("email", "taylor@example.com"), ("password", "password")])
-        .await
-        .assert_authenticated_as(&user);
 
     Ok(())
 }
@@ -137,12 +132,6 @@ async fn unverified_password_users_lose_their_password_when_linked(app: Applicat
     assert_eq!(linked.provider_id.as_deref(), Some("kc-123"));
     assert!(linked.password.is_none());
     assert!(linked.email_verified_at.is_some());
-
-    app.post("/login")
-        .form([("email", "taylor@example.com"), ("password", "password")])
-        .await
-        .assert_invalid(&["email"])
-        .assert_guest();
 
     Ok(())
 }
@@ -248,16 +237,11 @@ async fn logging_out_of_a_keycloak_session_logs_out_of_keycloak(app: Application
 }
 
 #[laravel::test(app = app_with_keycloak)]
-async fn logging_out_of_a_password_session_stays_in_the_app(app: Application) -> laravel::Result<()> {
+async fn logging_out_of_a_session_without_keycloak_stays_in_the_app(app: Application) -> laravel::Result<()> {
     let user = create!(User::factory() { password: "password" }).await?;
 
-    let login = app
-        .post("/login")
-        .form([("email", user.email.as_str()), ("password", "password")])
-        .await;
-
     app.post("/logout")
-        .with_cookies_from(&login)
+        .acting_as(&user)
         .await
         .assert_redirect_to("/")
         .assert_guest();

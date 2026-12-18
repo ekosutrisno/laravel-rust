@@ -25,14 +25,9 @@ const page = usePage();
             <Button v-if="page.props.auth.user" variant="outline" size="sm" as-child>
                 <Link href="/dashboard">Dashboard</Link>
             </Button>
-            <template v-else>
-                <Button variant="ghost" size="sm" as-child>
-                    <Link href="/login">Log in</Link>
-                </Button>
-                <Button variant="outline" size="sm" as-child>
-                    <Link href="/register">Register</Link>
-                </Button>
-            </template>
+            <Button v-else variant="ghost" size="sm" as-child>
+                <Link href="/login">Log in</Link>
+            </Button>
         </nav>
 
         <footer class="absolute inset-x-0 bottom-6 flex items-center justify-center gap-4">
